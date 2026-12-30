@@ -2,7 +2,22 @@ const http = require('http');
 const { WebSocketServer } = require('ws');
 
 const odalar = new Map();
-const web = http.createServer((istek, cevap) => cevap.end('calisiyor'));
+
+// Test sayfası: sahte 2. oyuncu
+const sayfa = `<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<input id="k" maxlength="5" placeholder="ODA KODU"> <button onclick="katil()">KATIL</button>
+<p id="s"></p>
+<script>
+function katil() {
+  const w = new WebSocket('wss://' + location.host);
+  w.onopen = () => w.send(JSON.stringify({ t: 'katil', kod: k.value }));
+  w.onmessage = (e) => { s.textContent = e.data; };
+}
+</script>`;
+const web = http.createServer((istek, cevap) => {
+  cevap.setHeader('Content-Type', 'text/html; charset=utf-8');
+  cevap.end(sayfa);
+});
 const wss = new WebSocketServer({ server: web, maxPayload: 16384 });
 
 function gonder(ws, mesaj) {
