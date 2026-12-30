@@ -8,8 +8,10 @@ const sayfa = `<meta charset="utf-8"><meta name="viewport" content="width=device
 <input id="k" maxlength="5" placeholder="ODA KODU"> <button onclick="katil()">KATIL</button>
 <p id="s"></p>
 <script>
+let w;
 function katil() {
-  const w = new WebSocket('wss://' + location.host);
+  if (w) w.close();
+  w = new WebSocket('wss://' + location.host);
   w.onopen = () => w.send(JSON.stringify({ t: 'katil', kod: k.value }));
   w.onmessage = (e) => { s.textContent = e.data; };
 }
@@ -92,3 +94,5 @@ setInterval(() => {
 }, 30000);
 
 web.listen(process.env.PORT || 3000);
+
+      
